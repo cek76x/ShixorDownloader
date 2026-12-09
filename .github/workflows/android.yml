@@ -12,34 +12,36 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Extract project
-  run: |
-    echo "ZIP files:"
-    ls -lah *.zip
-    ZIP=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
-    if [ -z "$ZIP" ]; then
-      echo "ZIP file not found!"
-      exit 1
-    fi
-    unzip -o "$ZIP" -d .
-    ls -lah.
-
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v6
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: |
+          unzip -o ShixorDownloader-Android-Project.zip -d .
+          ls -la ShixorDownloader
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p ShixorDownloader assembleDebug
+        working-directory: ShixorDownloader
+        run: gradle assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: ShixorDownloader-APK
           path: ShixorDownloader/app/build/outputs/apk/debug/app-debug.apk
