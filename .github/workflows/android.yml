@@ -33,11 +33,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-            - name: Build APK
+
+      - name: Build APK
         working-directory: ShixorDownloader
         run: gradle assembleDebug
+
       - name: Upload APK
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
           name: ShixorDownloader-APK
-                    path: ShixorDownloader/app/build/outputs/apk/debug/app-debug.apk
+          path: ShixorDownloader/app/build/outputs/apk/debug/app-debug.apk
